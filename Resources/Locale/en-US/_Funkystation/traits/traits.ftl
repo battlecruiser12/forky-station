@@ -21,3 +21,9 @@ trait-chronic-migraines-name = Chronic Migraines
 trait-chronic-migraines-desc = You occasionally experience debilitating migraines that impair your vision and movement. You brought some spare medication for this shift, but are due a new prescription.
 trait-chronic-migraines-start = Your head begins to throb painfully...
 trait-chronic-migraines-others = {THE($target)} rubs {POSS-ADJ($target)} temples in pain.
+
+
+trait-needle-aversion-name = Needle Aversion
+trait-needle-aversion-description = You are utterly terrified of needles.
+trait-needle-aversion-fear YOU RECOIL IN FEAR FROM THE NEEDLE.
+trait-needle-aversion-others {THE{($target)} recoils in fear from the needle.

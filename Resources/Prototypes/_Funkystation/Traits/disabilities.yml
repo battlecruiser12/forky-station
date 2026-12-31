@@ -12,3 +12,13 @@
     maxTimeBetweenIncidents: 45m
     minDurationOfIncident: 35s
     maxDurationOfIncident: 65s
+
+
+- type: trait
+  id: NeedleAversion
+  name: trait-needle-aversion-name
+  description: trait-needle-aversion-description
+  category: Disabilities
+  cost: 0
+  components:
+    - type: NeedleAversion
