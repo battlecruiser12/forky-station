@@ -21,8 +21,6 @@ using Content.Shared.Hands.EntitySystems;
 using Content.Shared._RMC14.Medical.IV;
 using Content.Shared.Throwing;
 
-
-
 namespace Content.Server._Funkystation.Traits.Assorted;
 
 public sealed partial class NeedleAversionSystem : EntitySystem
@@ -46,15 +44,19 @@ public sealed partial class NeedleAversionSystem : EntitySystem
 
     private const float UpdateInterval = 0.1f;
     private float _updateTimer;
+    /// <summary>
+    /// Tags used by the CheckTags method.
+    /// </summary>
     private static readonly ProtoId<TagPrototype> syringetag = "Syringe";
     private static readonly ProtoId<TagPrototype> bloodpacktag = "Bloodpack";
     private static readonly ProtoId<TagPrototype> ivstandtag = "IVstand";
     private static readonly ProtoId<TagPrototype> otherneedletag = "Needle";
-    private static readonly List<ProtoId<TagPrototype>> plushietags = ["Clothmade", "Payload"];
+    private static readonly List<ProtoId<TagPrototype>> plushietags = ["Clothmade", "Payload"]; //
+
     private EntityUid injector; // The uid of the last entity that attempted to use a needle on the owner of the component
     private EntityUid needle; // The uid of the item used by injector in the attempt
 
-    private readonly HashSet<Entity<Robust.Shared.GameObjects.IComponent>> _entities = new();
+    private readonly HashSet<Entity<IComponent>> _entities = new();
 
     public override void Initialize()
     {
@@ -64,7 +66,7 @@ public sealed partial class NeedleAversionSystem : EntitySystem
         SubscribeLocalEvent<NeedleAversionComponent, ComponentStartup>(OnStartup);
     }
 
-    public void OnStartup(EntityUid uid, NeedleAversionComponent fear, ComponentStartup args)
+    private static void OnStartup(EntityUid uid, NeedleAversionComponent fear, ComponentStartup args)
     {
         fear.CooldownCounter = 0f;
         fear.RejectionPending = false;
@@ -114,7 +116,6 @@ public sealed partial class NeedleAversionSystem : EntitySystem
     /// The initial reaction to an attempt at inserting a needle.
     /// </summary>
     /// <param name="uid"> The unique ID of the player character. </param>
-    /// <param name="fear"> The instanced NeedleAversionComponent</param>
     private void BaseReaction(EntityUid uid)
     {
         _jitter.DoJitter(uid, TimeSpan.FromSeconds(5), true, 1, 10);
@@ -174,21 +175,18 @@ public sealed partial class NeedleAversionSystem : EntitySystem
                 if (!_tags.HasTag(item, tag))
                     return false;
             }
-
             return true;
         }
-
         foreach (var tag in tags)
         {
             if (_tags.HasTag(item, tag))
                 return true;
         }
-
         return false;
     }
 
     /// <summary>
-    /// Returns true if there is an active instrument near the player, otherwise returns false.
+    /// Returns true if there is at least one active instrument near the player, otherwise returns false.
     /// </summary>
     /// <param name="uid"> The unique ID of the player character.</param>
     /// <returns></returns>
@@ -212,7 +210,7 @@ public sealed partial class NeedleAversionSystem : EntitySystem
     /// <param name="args"> The event raised by interacting with the player character using an item. </param>
     private void TryAversion(EntityUid uid, NeedleAversionComponent fear, InteractUsingEvent args)
     {
-        if (!CanReact(uid, fear))
+        if (!CanReact(uid, fear)) // Return if the player is not able to react to an attempted injection at this time
             return;
         if (!CheckTags(args.Used, [syringetag, bloodpacktag, otherneedletag], false)) // Return if the item used is not a syringe or IV bag.
             return;
@@ -251,13 +249,14 @@ public sealed partial class NeedleAversionSystem : EntitySystem
     /// <param name="uid"></param>
     private void TryFaint(EntityUid uid)
     {
-        _popup.PopupEntity(Loc.GetString("trait-needle-aversion-faint"), uid, uid, PopupType.Small);
+        _popup.PopupEntity(Loc.GetString("trait-needle-aversion-faint"), uid, uid, PopupType.Medium);
 
         _popup.PopupEntity(Loc.GetString("trait-needle-aversion-faint-others", ("target", uid)),
             uid,
             Filter.PvsExcept(uid),
             true,
-            PopupType.SmallCaution);
+            PopupType.MediumCaution);
+
         _sleepingSystem.TrySleeping(uid);
     }
 
@@ -270,9 +269,8 @@ public sealed partial class NeedleAversionSystem : EntitySystem
     private void RejectInjection(EntityUid uid, NeedleAversionComponent fear)
     {
         fear.RejectionChance = 0.9f;
-        BlindableComponent blind = Comp<BlindableComponent>(uid);
 
-
+        var blind = Comp<BlindableComponent>(uid);
         if ((_statusEffects.HasEffectComp<BlindnessStatusEffectComponent>(uid)) ||
             (_statusEffects
                 .HasEffectComp<PermanentBlindnessComponent>(uid)) || blind.IsBlind)
@@ -320,11 +318,9 @@ public sealed partial class NeedleAversionSystem : EntitySystem
         else if (CheckTags(needle, [ivstandtag], false))
         {
             BaseRejection(uid);
-            IVDripComponent ivdripComp = Comp<IVDripComponent>(needle);
+            var ivdripComp = Comp<IVDripComponent>(needle);
             _ivdrip.AversionRip((needle, ivdripComp), null, true, false);
         }
-
-
     }
 
     /// <summary>
@@ -337,7 +333,7 @@ public sealed partial class NeedleAversionSystem : EntitySystem
         var injectorPos =  _transform.GetMapCoordinates(injector).Position;
         var direction = injectorPos - playerPos;
         _hands.TryDrop(injector, needle);
-        _throwing.TryThrow(needle, direction, 4f, user: injector);
+        _throwing.TryThrow(needle, direction, 10f, injector);
     }
 
 
