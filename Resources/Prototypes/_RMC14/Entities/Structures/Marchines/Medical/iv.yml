@@ -21,6 +21,9 @@
     noRot: true
   - type: InteractionOutline
   - type: Clickable
+  - type: Tag
+    tags:
+    - IVstand
   - type: Sprite
     noRot: true
     sprite: _RMC14/Structures/Machines/Medical/iv_drip.rsi

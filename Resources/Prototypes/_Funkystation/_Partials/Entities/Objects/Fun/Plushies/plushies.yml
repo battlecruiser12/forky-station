@@ -1,0 +1,6 @@
+﻿- type: entity
+  id: BasePlushie
+  components:
+    - type: Tag
+      tags:
+      - Plushie
