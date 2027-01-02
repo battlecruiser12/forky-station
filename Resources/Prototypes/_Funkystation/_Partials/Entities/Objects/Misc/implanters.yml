@@ -1,0 +1,13 @@
+﻿- type: entity
+  id: Implanter
+  components:
+  - type: Tag
+    tags:
+    - Needle
+
+- type: entity
+  id: BaseImplantOnlyImplanterSyndi
+  components:
+  - type: Tag
+    tags:
+    - Needle

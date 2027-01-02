@@ -290,13 +290,6 @@ public abstract partial class SharedIVDripSystem : EntitySystem
     {
         DetachIV(iv, user, true, true);
     }
-    /// <summary>
-    /// Used by NeedleAversionSystem to rip out an IV drip from a pack.
-    /// </summary>
-    public void AversionRipPack(Entity<BloodPackComponent> pack, EntityUid? user, bool rip, bool predict)
-    {
-        DetachPack(pack, user, true, true);
-    }
 
     private void AttachPack(Entity<BloodPackComponent> pack, EntityUid user, EntityUid to)
     {

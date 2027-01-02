@@ -9,8 +9,11 @@ namespace Content.Shared._Funkystation.Traits.Assorted;
 [RegisterComponent, NetworkedComponent]
 public sealed partial class NeedleAversionComponent : Component
 {
-    [DataField, ViewVariables(VVAccess.ReadOnly)]
+    [DataField]
     public float Cooldown = 2.5f;
+
+    [DataField]
+    public float FaintChance = 0.05f;
 
     [DataField, ViewVariables(VVAccess.ReadOnly)]
     public float CooldownCounter;
